@@ -1,0 +1,37 @@
+[package]
+name = "nearwave"
+version = "0.1.0"
+edition = "2024"
+description = "Quick Share for the Mac: send files between a Mac and Android phones"
+license = "MIT"
+repository = "https://github.com/techsavvyomi/nearwave"
+readme = "README.md"
+keywords = ["quick-share", "nearby-share", "macos", "android", "file-sharing"]
+
+[dependencies]
+aes = "0.9.4"
+aes-gcm = "0.11.1"
+anyhow = "1.0.105"
+base64 = "0.23.1"
+cbc = { version = "0.2.1", features = ["alloc"] }
+dirs = "7.0.0"
+eframe = "0.38.0"
+hkdf = "0.13.0"
+hmac = "0.13.0"
+local-ip-address = "0.6.15"
+mdns-sd = "0.22.1"
+p256 = { version = "0.14.0", features = ["ecdh", "ecdsa"] }
+prost = "0.14.6"
+qrcode = "0.15.0"
+rfd = "0.18.0"
+sha2 = "0.11.3"
+tiny_http = "0.12.0"
+urlencoding = "2.1.3"
+
+[profile.release]
+strip = true
+lto = "thin"
+
+[build-dependencies]
+prost-build = "0.14.6"
+protox = "0.10.0"

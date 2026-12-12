@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>{{APP}}</title>
+<style>
+  :root { --bg: #0B0E13; --raised: #1C2230; --text: #E9EDF3; --muted: #8D97A8; --bad: #FF6767; }
+  @media (prefers-color-scheme: light) {
+    :root { --bg: #F3F5F9; --raised: #EFF2F7; --text: #0F141B; --muted: #5F6878; --bad: #DC2626; }
+  }
+  body {
+    margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; text-align: center;
+    background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .circle { width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 18px; background: var(--raised); display: grid; place-items: center; color: var(--bad); }
+  svg { width: 32px; height: 32px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p { margin: 0 auto; color: var(--muted); max-width: 300px; }
+</style>
+</head>
+<body>
+  <div>
+    <div class="circle"><svg viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M8 12h8"/></svg></div>
+    <h1>This link has expired</h1>
+    <p>Open {{APP}} on the Mac and scan its QR code again with your phone camera.</p>
+  </div>
+</body>
+</html>

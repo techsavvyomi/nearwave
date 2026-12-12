@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0B0E13" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F3F5F9" media="(prefers-color-scheme: light)">
+<title>{{APP}}</title>
+<style>
+  :root {
+    --bg: #0B0E13; --surface: #141922; --raised: #1C2230; --line: #232A37;
+    --text: #E9EDF3; --muted: #8D97A8; --faint: #5A6373;
+    --accent: #4F8BFF; --accent-soft: #16264A; --on-accent: #fff;
+    --ok: #34D17B; --ok-soft: #10301F; --bad: #FF6767; --bad-soft: #3A1518;
+    --qr: #ffffff;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #F3F5F9; --surface: #FFFFFF; --raised: #EFF2F7; --line: #E1E5ED;
+      --text: #0F141B; --muted: #5F6878; --faint: #9AA3B2;
+      --accent: #2F6BFF; --accent-soft: #E5EDFF;
+      --ok: #16A34A; --ok-soft: #E3F6EA; --bad: #DC2626; --bad-soft: #FDE8E8;
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); }
+  body {
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    padding: max(14px, env(safe-area-inset-top)) 16px max(28px, env(safe-area-inset-bottom));
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 520px; margin: 0 auto; }
+  svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+  /* Brand */
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 650; font-size: 15px; letter-spacing: .1px; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; }
+  .logo svg { width: 18px; height: 18px; stroke-width: 2.2; }
+
+  /* Device hero with radar rings */
+  .hero { text-align: center; padding: 26px 0 22px; }
+  .radar { position: relative; width: 168px; height: 168px; margin: 0 auto 18px; display: grid; place-items: center; }
+  .radar::before {
+    content: ""; position: absolute; inset: 14px; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--ring) 16%, transparent), transparent 70%);
+  }
+  .radar i {
+    position: absolute; inset: 30px; border-radius: 50%; border: 1.5px solid var(--ring);
+    opacity: 0; animation: ripple 3s cubic-bezier(.2,.6,.4,1) infinite;
+  }
+  .radar i:nth-child(2) { animation-delay: 1s; }
+  .radar i:nth-child(3) { animation-delay: 2s; }
+  @keyframes ripple { 0% { transform: scale(.9); opacity: .7; } 100% { transform: scale(1.75); opacity: 0; } }
+  .avatar {
+    position: relative; width: 96px; height: 96px; border-radius: 50%;
+    background: var(--surface); border: 1.5px solid color-mix(in srgb, var(--ring) 55%, transparent);
+    display: grid; place-items: center; color: var(--ring);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--ring) 8%, transparent);
+  }
+  .avatar svg { width: 44px; height: 44px; stroke-width: 1.6; }
+  body { --ring: var(--accent); }
+  body.on { --ring: var(--ok); }
+  body.off { --ring: var(--bad); }
+  body.off .radar i { animation: none; }
+  #mac { font-size: 22px; font-weight: 700; margin: 0 0 8px; letter-spacing: -.2px; }
+  .status {
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+    background: var(--raised); color: var(--muted); font-size: 13px; font-weight: 500;
+  }
+  .status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ring); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 25%, transparent); }
+  body.on .status { background: var(--ok-soft); color: var(--ok); }
+  body.off .status { background: var(--bad-soft); color: var(--bad); }
+
+  /* Send button */
+  .send {
+    display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px 18px; border-radius: 20px;
+    background: var(--accent); color: var(--on-accent); cursor: pointer; user-select: none;
+    box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--accent) 70%, transparent);
+    transition: transform .12s ease;
+  }
+  .send:active { transform: scale(.98); }
+  .send .icon { width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,.18); display: grid; place-items: center; }
+  .send .icon svg { width: 22px; height: 22px; }
+  .send b { display: block; font-size: 17px; font-weight: 650; }
+  .send small { opacity: .82; font-size: 13px; }
+
+  /* Lists */
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 6px; margin-top: 14px; }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px 6px; }
+  .panel-head h2 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 1.1px; text-transform: uppercase; color: var(--faint); }
+  .count { font-size: 12px; font-weight: 600; color: var(--muted); background: var(--raised); padding: 2px 9px; border-radius: 999px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 16px; }
+  @keyframes enter { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .tile {
+    width: 44px; height: 44px; border-radius: 13px; flex: none; display: grid; place-items: center;
+    font-size: 10px; font-weight: 800; letter-spacing: .3px;
+    color: var(--c); background: color-mix(in srgb, var(--c) 18%, transparent);
+  }
+  .info { flex: 1; min-width: 0; }
+  .name { font-weight: 600; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .meta { color: var(--muted); font-size: 12.5px; margin-top: 1px; }
+  .meta.ok { color: var(--ok); }
+  .meta.bad { color: var(--bad); }
+  .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; margin: 6px 0 2px; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); border-radius: 2px; transition: width .2s; }
+  .get {
+    display: inline-flex; align-items: center; gap: 6px; padding: 9px 14px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent); font-weight: 650; font-size: 13.5px; text-decoration: none; flex: none;
+  }
+  .get svg { width: 17px; height: 17px; stroke-width: 2.2; }
+  .get.done { background: var(--ok-soft); color: var(--ok); }
+  .empty { text-align: center; padding: 22px 16px 26px; color: var(--muted); font-size: 13.5px; }
+  .empty .circle { width: 48px; height: 48px; border-radius: 50%; margin: 0 auto 10px; background: var(--raised); display: grid; place-items: center; color: var(--faint); }
+  .empty b { display: block; color: var(--text); font-size: 14.5px; margin-bottom: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Toast */
+  .toast {
+    position: fixed; left: 50%; bottom: max(20px, env(safe-area-inset-bottom)); transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+    background: var(--text); color: var(--bg); padding: 11px 16px; border-radius: 14px; font-size: 14px; font-weight: 500;
+    max-width: calc(100% - 32px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s; z-index: 9;
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+  .foot { text-align: center; color: var(--faint); font-size: 12px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 24 24"><path d="M8 19V5M4 9l4-4 4 4M16 5v14M12 15l4 4 4-4"/></svg></span>
+    {{APP}}
+  </div>
+
+  <section class="hero">
+    <div class="radar">
+      <i></i><i></i><i></i>
+      <div class="avatar"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="11" rx="1.6"/><path d="M2 19h20"/></svg></div>
+    </div>
+    <h1 id="mac">Looking for your Mac…</h1>
+    <span class="status"><span class="dot"></span><span id="status-text">Connecting</span></span>
+  </section>
+
+  <label class="send">
+    <input type="file" id="pick" multiple hidden>
+    <span class="icon"><svg viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg></span>
+    <span><b>Send to Mac</b><small>Photos, videos, documents, anything</small></span>
+  </label>
+
+  <section class="panel" id="sending" hidden>
+    <div class="panel-head"><h2>Sending</h2></div>
+    <ul id="uploads"></ul>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>From Mac</h2><span class="count" id="count" hidden></span></div>
+    <ul id="files"></ul>
+    <div class="empty" id="empty">
+      <div class="circle"><svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg></div>
+      <b>Nothing shared yet</b>
+      On the Mac, drag files onto the window or click Add files.
+    </div>
+  </section>
+
+  <p class="foot">Keep this page open while files are moving.</p>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+  const key = new URLSearchParams(location.search).get("k") || "";
+  const withKey = (path) => path + (path.includes("?") ? "&" : "?") + "k=" + encodeURIComponent(key);
+  const $ = (id) => document.getElementById(id);
+  const ICON_DOWN = '<svg viewBox="0 0 24 24"><path d="M12 4v12M6 10l6 6 6-6M4 20h16"/></svg>';
+  const ICON_CHECK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  function size(n) {
+    const units = ["B", "KB", "MB", "GB", "TB"];
+    let i = 0;
+    while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+    return (i === 0 ? n : n.toFixed(n < 10 ? 1 : 0)) + " " + units[i];
+  }
+
+  const KINDS = [
+    [/^(jpe?g|png|gif|heic|webp|bmp|svg|tiff?)$/, "IMG", "#22C55E"],
+    [/^(mp4|mov|mkv|avi|m4v|webm)$/, "VID", "#A855F7"],
+    [/^(mp3|m4a|wav|aac|flac|ogg)$/, "AUD", "#F97316"],
+    [/^pdf$/, "PDF", "#EF4444"],
+    [/^(docx?|pages|txt|rtf|md)$/, "DOC", "#3B82F6"],
+    [/^(xlsx?|csv|numbers)$/, "XLS", "#10B981"],
+    [/^(pptx?|key)$/, "PPT", "#F59E0B"],
+    [/^(zip|rar|7z|tar|gz|dmg)$/, "ZIP", "#EAB308"],
+    [/^apk$/, "APK", "#84CC16"],
+  ];
+
+  function tile(name) {
+    const dot = name.lastIndexOf(".");
+    const ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : "";
+    const kind = KINDS.find(([re]) => re.test(ext));
+    const t = el("div", "tile", kind ? kind[1] : (ext && ext.length <= 4 ? ext.toUpperCase() : "FILE"));
+    t.style.setProperty("--c", kind ? kind[2] : "#64748B");
+    return t;
+  }
+
+  function el(tag, cls, text) {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+
+  let toastTimer;
+  function toast(message) {
+    const t = $("toast");
+    t.textContent = message;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  function setState(state, mac, message) {
+    document.body.className = state;
+    if (mac) $("mac").textContent = mac;
+    $("status-text").textContent = message;
+  }
+
+  // ---- Send to Mac -------------------------------------------------------
+
+  const queue = [];
+  let sending = false;
+
+  $("pick").addEventListener("change", () => {
+    for (const file of $("pick").files) queue.push({ file, row: addUploadRow(file) });
+    $("pick").value = "";
+    sendNext();
+  });
+
+  function addUploadRow(file) {
+    $("sending").hidden = false;
+    const li = el("li");
+    const info = el("div", "info");
+    const meta = el("div", "meta", size(file.size) + " · Waiting");
+    const bar = el("div", "bar");
+    const fill = el("div");
+    bar.append(fill);
+    info.append(el("div", "name", file.name), bar, meta);
+    li.append(tile(file.name), info);
+    $("uploads").prepend(li);
+    return { meta, bar, fill };
+  }
+
+  async function sendNext() {
+    if (sending) return;
+    sending = true;
+    while (queue.length) await upload(queue.shift());
+    sending = false;
+  }
+
+  function upload({ file, row }) {
+    return new Promise((done) => {
+      const xhr = new XMLHttpRequest();
+      const started = performance.now();
+      xhr.open("POST", withKey("/api/upload?name=" + encodeURIComponent(file.name)));
+      xhr.upload.onprogress = (e) => {
+        if (!e.lengthComputable) return;
+        const pct = Math.floor((e.loaded / e.total) * 100);
+        const secs = (performance.now() - started) / 1000;
+        const speed = secs > 0.3 ? " · " + size(e.loaded / secs) + "/s" : "";
+        row.fill.style.width = pct + "%";
+        row.meta.textContent = size(e.loaded) + " of " + size(e.total) + speed;
+      };
+      xhr.onload = () => {
+        row.bar.remove();
+        if (xhr.status === 200) {
+          row.meta.className = "meta ok";
+          row.meta.textContent = size(file.size) + " · Sent";
+        } else {
+          let why = "failed";
+          try { why = JSON.parse(xhr.responseText).error || why; } catch (_) {}
+          if (xhr.status === 403) why = "code expired, scan the QR code again";
+          row.meta.className = "meta bad";
+          row.meta.textContent = "Not sent: " + why;
+        }
+        done();
+      };
+      xhr.onerror = () => {
+        row.bar.remove();
+        row.meta.className = "meta bad";
+        row.meta.textContent = "Not sent: lost connection to the Mac";
+        done();
+      };
+      row.meta.textContent = size(file.size) + " · Sending";
+      xhr.send(file);
+    });
+  }
+
+  // ---- From Mac ----------------------------------------------------------
+
+  let lastList = null;
+  const known = new Set();
+  const saved = new Set(JSON.parse(sessionStorage.getItem("saved") || "[]"));
+
+  function showFiles(files) {
+    const signature = JSON.stringify(files);
+    if (signature === lastList) return;
+    const fresh = lastList !== null ? files.filter((f) => !known.has(f.id)) : [];
+    lastList = signature;
+    files.forEach((f) => known.add(f.id));
+
+    $("empty").hidden = files.length > 0;
+    $("count").hidden = files.length === 0;
+    $("count").textContent = files.length;
+    const list = $("files");
+    list.replaceChildren();
+    for (const f of files) {
+      const li = el("li");
+      const info = el("div", "info");
+      info.append(el("div", "name", f.name), el("div", "meta", size(f.size)));
+      const link = el("a", "get");
+      link.href = withKey("/api/download/" + f.id);
+      link.download = f.name;
+      const mark = (done) => {
+        link.className = done ? "get done" : "get";
+        link.innerHTML = (done ? ICON_CHECK : ICON_DOWN) + (done ? "Saved" : "Get");
+      };
+      mark(saved.has(f.id));
+      link.addEventListener("click", () => {
+        saved.add(f.id);
+        sessionStorage.setItem("saved", JSON.stringify([...saved]));
+        mark(true);
+      });
+      li.append(tile(f.name), info, link);
+      list.append(li);
+    }
+    if (fresh.length) {
+      toast(fresh.length === 1 ? "New from Mac: " + fresh[0].name : fresh.length + " new files from Mac");
+      if (navigator.vibrate) navigator.vibrate(30);
+    }
+  }
+
+  async function refresh() {
+    try {
+      const res = await fetch(withKey("/api/state"), { cache: "no-store" });
+      if (res.status === 403) {
+        setState("off", "Code expired", "Scan the QR code on the Mac again");
+        return false;
+      }
+      const data = await res.json();
+      setState("on", data.mac, "Connected");
+      showFiles(data.files);
+    } catch (_) {
+      setState("off", null, "Can't reach the Mac. Same Wi-Fi?");
+    }
+    return true;
+  }
+
+  async function poll() {
+    if (await refresh()) setTimeout(poll, 2000);
+  }
+  poll();
+</script>
+</body>
+</html>

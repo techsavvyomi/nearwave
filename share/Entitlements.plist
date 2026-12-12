@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <!-- macOS only loads app extensions that run in the App Sandbox. -->
+  <key>com.apple.security.app-sandbox</key><true/>
+  <!-- The one folder outside the sandbox it may write to: where it leaves the list of
+       shared files for the app (see src/handoff.rs). -->
+  <key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
+  <array>
+    <string>/Library/Caches/local.nearwave/</string>
+  </array>
+</dict>
+</plist>
