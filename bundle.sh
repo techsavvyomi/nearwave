@@ -1,6 +1,7 @@
 #!/bin/sh
 # Builds the app (named by APP_NAME in src/main.rs) in target/release.
-# install.sh runs this, then installs the app.
+# install.sh runs this, then installs the app. UNIVERSAL=1 builds one app for both
+# Apple Silicon and Intel Macs (release.sh uses it).
 set -e
 cd "$(dirname "$0")"
 
@@ -16,7 +17,14 @@ if ! xcode-select -p >/dev/null 2>&1; then
   exit 1
 fi
 
-cargo build --release
+if [ "$UNIVERSAL" = 1 ]; then
+  ARCHS="arm64 x86_64"
+  cargo build --release --target aarch64-apple-darwin
+  cargo build --release --target x86_64-apple-darwin
+else
+  ARCHS=$(uname -m)
+  cargo build --release
+fi
 
 NAME=$(sed -n 's/^pub const APP_NAME: &str = "\(.*\)";/\1/p' src/main.rs)
 BIN=$(sed -n 's/^name = "\(.*\)"/\1/p' Cargo.toml | head -1)
@@ -26,7 +34,12 @@ APP="target/release/$NAME.app"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "target/release/$BIN" "$APP/Contents/MacOS/$NAME"
+if [ "$UNIVERSAL" = 1 ]; then
+  lipo -create "target/aarch64-apple-darwin/release/$BIN" "target/x86_64-apple-darwin/release/$BIN" \
+    -output "$APP/Contents/MacOS/$NAME"
+else
+  cp "target/release/$BIN" "$APP/Contents/MacOS/$NAME"
+fi
 
 ICON_KEY=""
 if [ -f assets/AppIcon.icns ]; then
@@ -63,10 +76,16 @@ PLIST
 # The Share menu entry ("Nearwave" next to AirDrop), a small Swift app extension.
 EXT="$APP/Contents/PlugIns/${NAME}Share.appex"
 mkdir -p "$EXT/Contents/MacOS" "$EXT/Contents/Resources"
-swiftc -O -module-name "${NAME}Share" -parse-as-library -application-extension \
-  -target "$(uname -m)-apple-macos11.0" -framework AppKit \
-  -Xlinker -e -Xlinker _NSExtensionMain \
-  share/ShareViewController.swift -o "$EXT/Contents/MacOS/${NAME}Share"
+SLICES=""
+mkdir -p target/share
+for ARCH in $ARCHS; do
+  swiftc -O -module-name "${NAME}Share" -parse-as-library -application-extension \
+    -target "$ARCH-apple-macos11.0" -framework AppKit \
+    -Xlinker -e -Xlinker _NSExtensionMain \
+    share/ShareViewController.swift -o "target/share/${NAME}Share-$ARCH"
+  SLICES="$SLICES target/share/${NAME}Share-$ARCH"
+done
+lipo -create $SLICES -output "$EXT/Contents/MacOS/${NAME}Share"
 [ -f assets/AppIcon.icns ] && cp assets/AppIcon.icns "$EXT/Contents/Resources/AppIcon.icns"
 cat > "$EXT/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

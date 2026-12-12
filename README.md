@@ -7,6 +7,7 @@
 **Quick Share for the Mac.**<br>
 Send files between your Mac and Android phones, like AirDrop. Nothing to install on the phone.
 
+[![Download](https://img.shields.io/github/v/release/techsavvyomi/nearwave?label=download&color=5b8dff)](https://github.com/techsavvyomi/nearwave/releases/latest)
 [![Platform: macOS](https://img.shields.io/badge/platform-macOS%2011%2B-1f6feb)](#install)
 [![Built with Rust](https://img.shields.io/badge/built%20with-Rust-dea584?logo=rust&logoColor=white)](https://www.rust-lang.org)
 [![License: MIT](https://img.shields.io/badge/license-MIT-3ddc84)](LICENSE)
@@ -15,7 +16,7 @@ Send files between your Mac and Android phones, like AirDrop. Nothing to install
 
 <img src="docs/intro.gif" width="800" alt="Animation: Apple devices share only with each other, behind a wall, and an Android phone is left outside. The Nearwave logo appears, its waves break the wall, and the Mac and the Android phone send files back and forth.">
 
-<sub><a href="docs/intro.mp4">Watch the intro in HD</a></sub>
+**[Download for Mac](https://github.com/techsavvyomi/nearwave/releases/latest)** · <a href="docs/intro.mp4">Watch the intro in HD</a>
 
 </div>
 
@@ -46,6 +47,16 @@ Nearwave teaches your Mac Quick Share. Your Mac shows up in the phone's Quick Sh
 - 🦀 **Native and light.** A small app written in Rust.
 
 ## Install
+
+### Download
+
+1. Download the `.dmg` from the [latest release](https://github.com/techsavvyomi/nearwave/releases/latest). It runs on Apple Silicon and Intel Macs with macOS 11 or later.
+2. Open it and drag **Nearwave** to **Applications**.
+3. Open Nearwave. The first time, macOS blocks it, because Nearwave isn't notarized by Apple (that takes a paid developer account). Click **Done**, then open System Settings ▸ Privacy & Security, scroll down and click **Open Anyway**. On macOS 14 and earlier, right-click the app and choose **Open** instead.
+
+When macOS asks, allow incoming connections and access to the local network. Share ▸ Nearwave shows up in Finder; if it doesn't, turn it on under Share ▸ Edit Extensions…. The right-click Quick Action comes with the build from source.
+
+### Build from source
 
 You need macOS 11 or later, [Rust](https://rustup.rs) and the Xcode command line tools (`xcode-select --install`). Then:
 
@@ -138,6 +149,7 @@ The window is drawn with [egui](https://github.com/emilk/egui). The Share menu e
 | `assets/` | The icon and the intro animation, drawn in code |
 
 `cargo test` runs the tests, including two copies of Nearwave talking Quick Share to each other.
+`./release.sh` builds the release download: one app for Apple Silicon and Intel Macs, in a disk image.
 
 ## Contributing
 
