@@ -1,6 +1,6 @@
 [package]
 name = "nearwave"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Quick Share for the Mac: send files between a Mac and Android phones"
 license = "MIT"

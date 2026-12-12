@@ -8,6 +8,7 @@
 //! they are handed to it instead (`--forward` only tries that, for Finder's Quick Action).
 
 mod handoff;
+mod quick_action;
 mod quickshare;
 mod server;
 mod theme;
@@ -53,6 +54,7 @@ fn main() -> eframe::Result {
         if forward_only {
             std::process::exit(1);
         }
+        quick_action::ensure();
         (handoff::listen(), files)
     };
 

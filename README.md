@@ -54,7 +54,9 @@ Nearwave teaches your Mac Quick Share. Your Mac shows up in the phone's Quick Sh
 2. Open it and drag **Nearwave** to **Applications**.
 3. Open Nearwave. The first time, macOS blocks it, because Nearwave isn't notarized by Apple (that takes a paid developer account). Click **Done**, then open System Settings ▸ Privacy & Security, scroll down and click **Open Anyway**. On macOS 14 and earlier, right-click the app and choose **Open** instead.
 
-When macOS asks, allow incoming connections and access to the local network. Share ▸ Nearwave shows up in Finder; if it doesn't, turn it on under Share ▸ Edit Extensions…. The right-click Quick Action comes with the build from source.
+When macOS asks, allow incoming connections and access to the local network. Nearwave adds itself to Finder: Share ▸ Nearwave (if it's missing, turn it on under Share ▸ Edit Extensions…) and right-click ▸ Quick Actions ▸ Send with Nearwave.
+
+To remove it, quit Nearwave, move it to the Trash, and delete `Send with Nearwave.workflow` from `~/Library/Services`.
 
 ### Build from source
 
@@ -66,7 +68,7 @@ cd nearwave
 ./install.sh
 ```
 
-That's it. `install.sh` builds the app (the first build takes a few minutes), puts it in your Applications folder and adds it to Finder. Open **Nearwave** from Applications or Spotlight.
+That's it. `install.sh` builds the app (the first build takes a few minutes), puts it in your Applications folder, adds it to Finder and opens it.
 
 On first launch, macOS asks to allow incoming connections and access to the local network. **Allow both.** Phones can't reach the Mac otherwise.
 
